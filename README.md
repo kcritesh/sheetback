@@ -1,21 +1,28 @@
-# sheetback
+# sheetback: validate Excel and CSV files with Pydantic
 
 **Your customer sent a messy spreadsheet. Send it back with every mistake marked.**
 
-sheetback checks an Excel or CSV file against a Pydantic model. Good rows come back as model instances. For everything else, it writes a copy of the customer's own file with the problem cells in red, a plain-English comment on each, and a "Fix these" tab that links to every one.
+sheetback is a Python library and command line tool that validates Excel (`.xlsx`) and CSV files against a Pydantic model. Good rows come back as model instances. For everything else, it writes an Excel copy of the customer's own file with the invalid cells highlighted in red, a plain-English comment on each, and a "Fix these" tab that links to every one.
 
-![A customer's member list with the problem cells marked in red](docs/marked.png)
+![Excel spreadsheet with validation errors highlighted in red and explained in cell comments](docs/marked.png)
 
 No upload widget, no account, no server. The file never leaves your machine.
+
+## When to use it
+
+- Customers email you spreadsheets to import, and you keep writing back to explain what's wrong.
+- You need row and cell level validation errors from an Excel or CSV file, not a stack trace.
+- You already have Pydantic models and want to check a spreadsheet against them before a database import.
 
 ## Install
 
 ```sh
-git clone https://github.com/kcritesh/sheetback
-pip install ./sheetback
+pip install git+https://github.com/kcritesh/sheetback
 ```
 
-## Use it from the command line
+Needs Python 3.10 or newer.
+
+## Validate a spreadsheet from the command line
 
 ```python
 # models.py
@@ -49,7 +56,7 @@ Add `--json good.json` to save the valid rows, or `--message` for a note you can
 
 When the customer returns the file, run the same command on it. Old marks are cleared first.
 
-## Use it from Python
+## Validate Excel rows with Pydantic in Python
 
 ```python
 from sheetback import check
@@ -62,7 +69,7 @@ if not report.ok:
     print(report.message())
 ```
 
-## What it fixes and what it asks about
+## How it handles messy spreadsheet data
 
 It only fixes what has one possible reading:
 
@@ -75,6 +82,28 @@ It only fixes what has one possible reading:
 It never guesses at the rest. `03/04/2026` typed as text is 3 April to some people and 4 March to others, so it gets marked. If you know the order, pass `--dates dmy` or `--dates mdy`.
 
 Your own validator messages are shown to the customer as written.
+
+## Common questions
+
+### How do I highlight invalid cells in Excel with Python?
+
+Call `check()` with your file and model, then `report.save_marked("fixed.xlsx")`. Each invalid cell gets a red fill and a comment saying what to change.
+
+### How do I get the row and column of each validation error?
+
+Loop over `report.problems`. Each one has `cell` (like `B6`), `row`, `column`, `label`, `value` and `message`.
+
+### Can it validate CSV files too?
+
+Yes. Commas, semicolons, tabs and pipes are detected as separators. The marked copy is saved as `.xlsx`, because CSV can't hold colors or comments.
+
+### Can it find duplicate values in a column?
+
+Yes. Pass `unique=["phone"]` in Python or `--unique phone` on the command line. Every repeat is marked with the row it copies.
+
+### Is it an alternative to an embedded CSV importer?
+
+Only if your customers send you files. sheetback has no upload screen or column mapping interface. If you need one inside your web app, use an embedded importer.
 
 ## Limits
 
