@@ -24,6 +24,10 @@ dependencies = ["pydantic>=2.5", "openpyxl>=3.1"]
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
 
+[project.urls]
+Homepage = "https://github.com/kcritesh/sheetback"
+Issues = "https://github.com/kcritesh/sheetback/issues"
+
 [project.scripts]
 sheetback = "sheetback.cli:main"
 

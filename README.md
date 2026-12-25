@@ -4,7 +4,7 @@
 
 sheetback is a Python library and command line tool that validates Excel (`.xlsx`) and CSV files against a Pydantic model. Good rows come back as model instances. For everything else, it writes an Excel copy of the customer's own file with the invalid cells highlighted in red, a plain-English comment on each, and a "Fix these" tab that links to every one.
 
-![Excel spreadsheet with validation errors highlighted in red and explained in cell comments](docs/marked.png)
+![Excel spreadsheet with validation errors highlighted in red and explained in cell comments](https://raw.githubusercontent.com/kcritesh/sheetback/main/docs/marked.png)
 
 No upload widget, no account, no server. The file never leaves your machine.
 
@@ -17,7 +17,7 @@ No upload widget, no account, no server. The file never leaves your machine.
 ## Install
 
 ```sh
-pip install git+https://github.com/kcritesh/sheetback
+pip install sheetback
 ```
 
 Needs Python 3.10 or newer.
